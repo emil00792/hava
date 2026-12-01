@@ -1,0 +1,96 @@
+# CRF Agent MVP configuration.
+# Per TT section 7: thresholds, signatories, synonyms and CRF cell addresses
+# live here, not in code.
+
+language: az            # message language: az | en | ru | tr
+
+register:
+  path: sample_data/Subcontracts_Register.xlsx
+  sheet: NWC
+  table_name: Table1
+  backup_dir: backups
+  lock_timeout_minutes: 10
+  columns:              # register column letter -> field name
+    B: "no"
+    C: contract_number
+    D: project                # formula, never write
+    E: project_analysis_code  # formula, never write
+    F: type
+    G: title
+    H: title_description
+    I: type_of_agreement
+    J: subcontractor
+    K: start_date
+    L: end_date
+    M: contract_amount
+    N: contract_language
+    O: contract_currency
+    P: advance_payment
+    Q: status
+  read_only_columns: [D, E]
+
+crf:
+  crmain_cells:
+    crf_number: B3
+    work_type_note1: F10
+    work_type_note2: F12
+    crf_date: J10
+    contract_type: J12
+    project: C15
+    package: G15
+    project_code: M15
+    subcontractor: C17
+    bank_details: C20
+    description: C25
+    start_date: C29
+    end_date: C31
+    budget_row: 34
+    proposed_row: 36
+    cost_code: B40
+    work_scope: G40
+    currency: B54
+    provisions_first_row: 56
+    provisions_last_row: 74
+    signatories_row: 92
+  crlines:
+    proposal_header: "Subcontractor"
+    budget_header: "BOQ Rates"
+    columns:
+      item: [Item, "№"]
+      description: [Description, Təsvir]
+      quantity: [Quantity, Miqdar]
+      unit: [Unit, Vahid]
+      material_cc: [Material CC]
+      labour_cc: [Labour CC]
+      transport_cc: [Transport CC]
+      common_cc: [Common CC]
+      total: [Total, Məbləğ]
+
+checks:
+  price_deviation_threshold_pct: 15      # Y9 (needs source 7)
+  allowed_budget_overrun_pct: 0          # Y7 (needs source 6)
+  duplicate_name_fuzzy_min: 0.85         # Y1 fuzzy threshold
+  start_date_max_days_before_crf: 30     # Y5
+
+signatories:            # Y12, in approval order
+  - Requestor
+  - Project Manager
+  - Contract Manager
+  - Head of Local Projects
+  - Commercial Manager
+  - CEO
+
+project_drop_list:
+  sheet: Project Drop list
+  code_col: Project Analysis Code
+  abbrev_col: Abbreviation
+  name_col: Project
+
+subcontractors_file: sample_data/subcontractors.csv   # source 8 (optional in MVP)
+
+journal:
+  path: logs/journal.jsonl
+
+paths:
+  pending_dir: logs/pending
+  drafts_dir: logs/drafts
